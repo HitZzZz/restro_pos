@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "622484688255",
+    "project_id": "restro-pos-oihu",
+    "storage_bucket": "restro-pos-oihu.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:622484688255:android:a739a3eea59056fa821e4a",
+        "android_client_info": {
+          "package_name": "com.restropos.restro_pos"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDvmhAixEe0b8ThCTcq34KEx996b18zoq4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

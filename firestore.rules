@@ -1,0 +1,72 @@
+rules_version = '2';
+
+// RestroPOS data layout:
+//   users/{uid}                      -> { restaurantId, restaurantName, role, email }
+//   restaurants/{rid}                -> { name, ownerUid, createdAt }
+//   restaurants/{rid}/menu/{id}      -> menu items
+//   restaurants/{rid}/tables/{id}    -> dining tables
+//   restaurants/{rid}/tickets/{id}   -> open orders (one per table / takeaway)
+//   restaurants/{rid}/orders/{id}    -> settled bills
+//   restaurants/{rid}/daily_summary/{yyyy-mm-dd} -> running day totals
+//   restaurants/{rid}/customers/{id}  -> customer records
+//   restaurants/{rid}/categories/{id} -> menu sections
+//   public_bills/{id}                 -> copy of a settled bill for its online link
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function userPath() {
+      return /databases/$(database)/documents/users/$(request.auth.uid);
+    }
+
+    // Staff member of restaurant `rid` (reads see current data).
+    function member(rid) {
+      return signedIn() && exists(userPath()) && get(userPath()).data.restaurantId == rid;
+    }
+
+    // Same check for writes, but it also accepts a user doc created in the same
+    // batch, which is how a new restaurant is seeded on sign-up.
+    function memberAfter(rid) {
+      return signedIn() && getAfter(userPath()) != null
+          && getAfter(userPath()).data.restaurantId == rid;
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+      // A user may only create their own profile, as owner of a restaurant they own.
+      allow create: if signedIn() && request.auth.uid == uid
+          && request.resource.data.role == 'owner'
+          && getAfter(/databases/$(database)/documents/restaurants/$(request.resource.data.restaurantId)).data.ownerUid == uid;
+      allow update, delete: if false;
+    }
+
+    // Online bill copies sent to customers. Anyone with the link (an
+    // unguessable id) can open one bill; nobody can list or search them.
+    match /public_bills/{id} {
+      allow get: if true;
+      allow list: if false;
+      allow create: if memberAfter(request.resource.data.restaurantId);
+      // Staff may only mark a bill cancelled.
+      allow update: if member(resource.data.restaurantId)
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancelled']);
+      allow delete: if false;
+    }
+
+    match /restaurants/{rid} {
+      allow read: if member(rid);
+      allow create: if signedIn() && request.resource.data.ownerUid == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerUid == request.auth.uid
+          && request.resource.data.ownerUid == resource.data.ownerUid;
+      allow delete: if false;
+
+      match /{collection}/{docId} {
+        allow read: if member(rid);
+        allow write: if memberAfter(rid)
+            && collection in ['menu', 'tables', 'tickets', 'orders', 'daily_summary', 'customers', 'categories'];
+      }
+    }
+  }
+}
