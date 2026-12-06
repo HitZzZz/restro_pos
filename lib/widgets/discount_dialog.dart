@@ -137,8 +137,8 @@ class _DiscountDialogState extends State<_DiscountDialog> {
               TextField(
                 controller: _reason,
                 textCapitalization: TextCapitalization.sentences,
-                decoration: const InputDecoration(
-                    labelText: 'Reason (optional)'),
+                decoration:
+                    const InputDecoration(labelText: 'Reason (optional)'),
                 onSubmitted: (_) => _apply(),
               ),
               const SizedBox(height: 8),

@@ -40,8 +40,8 @@ class DateRangeChoice {
 
   static DateRangeChoice lastMonth() {
     final t = _today();
-    return DateRangeChoice('Last month', DateTime(t.year, t.month - 1),
-        DateTime(t.year, t.month));
+    return DateRangeChoice(
+        'Last month', DateTime(t.year, t.month - 1), DateTime(t.year, t.month));
   }
 
   /// [first] to [last], both days included.
@@ -151,15 +151,16 @@ class SalesReport {
       }
 
       if (o.customerId != null) {
-        final c = _customers.putIfAbsent(
-            o.customerId!, () => CustomerSales(o.customerId!, o.customerName ?? ''));
+        final c = _customers.putIfAbsent(o.customerId!,
+            () => CustomerSales(o.customerId!, o.customerName ?? ''));
         c
           ..bills += 1
           ..spent += b.total;
       }
     }
     // Every day in the range appears, even days with no sales.
-    for (var d = range.start; d.isBefore(range.end);
+    for (var d = range.start;
+        d.isBefore(range.end);
         d = DateTime(d.year, d.month, d.day + 1)) {
       byDay.putIfAbsent(d, () => 0);
     }
@@ -175,8 +176,7 @@ class SalesReport {
   final List<Order> cancelled;
   final DateRangeChoice range;
 
-  double get cancelledAmount =>
-      cancelled.fold(0, (s, o) => s + o.bill.total);
+  double get cancelledAmount => cancelled.fold(0, (s, o) => s + o.bill.total);
 
   double grossSales = 0;
   double discounts = 0;

@@ -158,8 +158,7 @@ class _RestaurantTabState extends State<_RestaurantTab> {
               const SizedBox(height: 16),
               TextFormField(
                 controller: _name,
-                decoration:
-                    const InputDecoration(labelText: 'Restaurant name'),
+                decoration: const InputDecoration(labelText: 'Restaurant name'),
                 textCapitalization: TextCapitalization.words,
                 validator: (v) =>
                     (v ?? '').trim().isEmpty ? 'Enter a name' : null,

@@ -293,8 +293,8 @@ void main() {
       expect(backend.publicBills, isEmpty);
 
       // The setting is stored, and older restaurants default to on.
-      expect(RestaurantProfile.fromMap(store.profile.toMap()).sendBills,
-          isFalse);
+      expect(
+          RestaurantProfile.fromMap(store.profile.toMap()).sendBills, isFalse);
       expect(RestaurantProfile.fromMap({'name': 'Old'}).sendBills, isTrue);
     });
 
@@ -331,8 +331,8 @@ void main() {
       final store = PosStore(MemoryBackend());
       store.addItem('T1', sampleMenu.first);
       final order = store.settle('T1', PaymentMode.upi, label: 'Table T1')!;
-      final msg = billMessage(store.billCopyOf(order),
-          link: billLink(order.publicId!));
+      final msg =
+          billMessage(store.billCopyOf(order), link: billLink(order.publicId!));
       expect(msg, contains('Demo Restaurant'));
       expect(msg, contains('₹252.00'));
       expect(msg, contains('$appBaseUrl/b/${order.publicId}'));
@@ -358,7 +358,8 @@ void main() {
 
   testWidgets('public bill page shows the bill', (tester) async {
     final store = PosStore(MemoryBackend(
-        profile: const RestaurantProfile(name: 'Shubham', footer: 'Visit again')));
+        profile:
+            const RestaurantProfile(name: 'Shubham', footer: 'Visit again')));
     store.addItem('T1', sampleMenu.first);
     final order = store.settle('T1', PaymentMode.upi, label: 'Table T1')!;
     final copy = store.billCopyOf(order);
@@ -394,8 +395,10 @@ void main() {
 
     final xlsx = buildReportExcel(report, restaurant: 'Demo');
     final book = Excel.decodeBytes(xlsx);
-    expect(book.tables.keys,
-        containsAll(['Summary', 'Daily sales', 'Items', 'Categories', 'Bills']));
+    expect(
+        book.tables.keys,
+        containsAll(
+            ['Summary', 'Daily sales', 'Items', 'Categories', 'Bills']));
     expect(book.tables.keys, isNot(contains('Sheet1')));
     // Header row + one row per bill.
     expect(book.tables['Bills']!.maxRows, report.bills + 1);
@@ -413,7 +416,8 @@ void main() {
       expect(DateRangeChoice.today().days, 1);
       final y = DateRangeChoice.yesterday();
       expect(y.end, DateRangeChoice.today().start);
-      final c = DateRangeChoice.custom(DateTime(2026, 3, 1), DateTime(2026, 3, 31));
+      final c =
+          DateRangeChoice.custom(DateTime(2026, 3, 1), DateTime(2026, 3, 31));
       expect(c.days, 31);
       expect(c.lastDay, DateTime(2026, 3, 31));
     });
@@ -489,7 +493,8 @@ void main() {
 
     await tester.tap(find.text('Paneer Tikka'));
     await tester.pump();
-    expect(find.text('1 item · ₹252.00'), findsOneWidget);
+    expect(find.text('₹252.00'), findsOneWidget);
+    expect(find.text('1 item · incl. GST'), findsOneWidget);
 
     await tester.tap(find.text('View bill'));
     await tester.pumpAndSettle();
@@ -515,8 +520,7 @@ void main() {
     expect(store.isOccupied('T1'), isFalse);
   });
 
-  testWidgets('bill sending can be turned off in Bill details',
-      (tester) async {
+  testWidgets('bill sending can be turned off in Bill details', (tester) async {
     tester.view.physicalSize = const Size(1200, 1000);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -551,6 +555,54 @@ void main() {
     expect(find.text('WhatsApp'), findsNothing);
     expect(find.text('Bill #1 settled · ₹252.00'), findsOneWidget);
     expect(find.text('PRINT'), findsOneWidget);
+  });
+
+  testWidgets('phone layout: More tab, table filter and ADD stepper',
+      (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    final session = LocalSession();
+    final store = session.store;
+    await tester.pumpWidget(RestroPosApp(session: session));
+
+    // Five labelled tabs; Customers and Manage sit under More.
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text("Today's sales"), findsOneWidget);
+    await tester.tap(find.text('More'));
+    await tester.pumpAndSettle();
+    expect(find.text('Customers'), findsOneWidget);
+    expect(find.text('Bill details'), findsOneWidget);
+    await tester.tap(find.text('Customers'));
+    await tester.pumpAndSettle();
+    expect(find.text('Add customer'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    // Order with the ADD button and − / + stepper.
+    await tester.tap(find.descendant(
+        of: find.byType(NavigationBar), matching: find.text('Tables')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('T1'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('ADD').first);
+    await tester.pump();
+    await tester.tap(find.byTooltip('One more'));
+    await tester.pump();
+    expect(store.linesFor('T1').single.qty, 2);
+    await tester.tap(find.byTooltip('One less'));
+    await tester.pump();
+    expect(store.linesFor('T1').single.qty, 1);
+    expect(find.text('1 item · incl. GST'), findsOneWidget);
+
+    // Back on the floor, the Running filter shows only T1.
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Running  1'));
+    await tester.pumpAndSettle();
+    expect(find.text('T1'), findsOneWidget);
+    expect(find.text('T2'), findsNothing);
   });
 
   testWidgets('existing customer is found by mobile number on the bill',

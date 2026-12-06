@@ -52,7 +52,8 @@ class _PublicBillScreenState extends State<PublicBillScreen> {
           if (snap.hasError) {
             return _Message(
               icon: Icons.cloud_off,
-              text: 'Could not load this bill. Check your internet and try again.',
+              text:
+                  'Could not load this bill. Check your internet and try again.',
               action: FilledButton(
                 onPressed: () => setState(() => _bill = widget.load()),
                 child: const Text('Try again'),
@@ -87,7 +88,8 @@ class _Message extends StatelessWidget {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
+              Icon(icon,
+                  size: 48, color: Theme.of(context).colorScheme.outline),
               const SizedBox(height: 12),
               Text(text, textAlign: TextAlign.center),
               if (action != null) ...[const SizedBox(height: 16), action!],
@@ -111,10 +113,11 @@ class _BillView extends StatelessWidget {
         theme.textTheme.bodySmall?.copyWith(color: scheme.onSurfaceVariant);
 
     Widget row(String l, String v, {bool bold = false, Color? color}) {
-      final style = (bold ? theme.textTheme.titleMedium : theme.textTheme.bodyMedium)
-          ?.copyWith(
-              fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
-              color: color);
+      final style =
+          (bold ? theme.textTheme.titleMedium : theme.textTheme.bodyMedium)
+              ?.copyWith(
+                  fontWeight: bold ? FontWeight.w800 : FontWeight.w400,
+                  color: color);
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 3),
         child: Row(children: [
@@ -213,8 +216,7 @@ class _BillView extends StatelessWidget {
                         const Divider(height: 24),
                         row('Subtotal', rupees(bill.bill.subtotal)),
                         if (bill.bill.discount > 0)
-                          row(
-                              'Discount${bill.discountLabel.isEmpty ? '' : ' (${bill.discountLabel})'}',
+                          row('Discount${bill.discountLabel.isEmpty ? '' : ' (${bill.discountLabel})'}',
                               '− ${rupees(bill.bill.discount)}',
                               color: scheme.error),
                         row('CGST 2.5%', rupees(bill.bill.cgst)),

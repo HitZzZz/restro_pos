@@ -103,7 +103,8 @@ List<Order> samplePastOrders({int days = 45}) {
       final discount =
           rnd.nextInt(8) == 0 ? const Discount(DiscountType.percent, 10) : null;
       final takeaway = rnd.nextInt(4) == 0;
-      final regular = rnd.nextInt(3) == 0 ? names[rnd.nextInt(names.length)] : null;
+      final regular =
+          rnd.nextInt(3) == 0 ? names[rnd.nextInt(names.length)] : null;
       orders.add(Order(
         id: 'past-${day.month}-${day.day}-$n',
         number: n,

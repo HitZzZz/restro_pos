@@ -33,8 +33,7 @@ abstract interface class PosBackend {
   /// customer's visit count and spend.
   ///
   /// [publicCopy] is saved under [Order.publicId] for the online bill link.
-  void saveOrder(Order order,
-      {required String ticketId, BillCopy? publicCopy});
+  void saveOrder(Order order, {required String ticketId, BillCopy? publicCopy});
 
   /// Marks a settled bill as cancelled: takes it out of the day's totals and
   /// the customer's spend, and marks its online copy cancelled.
@@ -112,7 +111,7 @@ class MemoryBackend implements PosBackend {
 
   @override
   void saveOrder(Order order,
-          {required String ticketId, BillCopy? publicCopy}) {
+      {required String ticketId, BillCopy? publicCopy}) {
     _orders.add(order);
     if (publicCopy != null && order.publicId != null) {
       publicBills[order.publicId!] = publicCopy;

@@ -102,14 +102,15 @@ class _OrderScreenState extends State<OrderScreen> {
           );
         }
         return Column(children: [
-          Expanded(child: _buildMenu(context, chips: true)),
+          Expanded(child: _buildMenu(context, chips: true, phone: true)),
           _buildCartBar(context),
         ]);
       }),
     );
   }
 
-  Widget _buildMenu(BuildContext context, {required bool chips}) {
+  Widget _buildMenu(BuildContext context,
+      {required bool chips, bool phone = false}) {
     final store = PosScope.of(context);
     final q = _query.trim().toLowerCase();
     // A search looks across all categories.
@@ -172,21 +173,45 @@ class _OrderScreenState extends State<OrderScreen> {
                   child: Text(q.isEmpty
                       ? 'No items in this category'
                       : 'No items match "$_query"'))
-              : GridView.builder(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
-                  gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
-                    maxCrossAxisExtent: 180,
-                    mainAxisExtent: 96,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                  ),
-                  itemCount: items.length,
-                  itemBuilder: (context, i) => _MenuItemCard(
-                    item: items[i],
-                    qty: store.qtyOf(widget.ticketId, items[i].id),
-                    onTap: () => store.addItem(widget.ticketId, items[i]),
-                  ),
-                ),
+              : phone
+                  ? GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 220,
+                        mainAxisExtent: 118,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                      ),
+                      itemCount: items.length,
+                      itemBuilder: (context, i) {
+                        final item = items[i];
+                        final qty = store.qtyOf(widget.ticketId, item.id);
+                        return _PhoneMenuCard(
+                          item: item,
+                          qty: qty,
+                          onAdd: () => store.addItem(widget.ticketId, item),
+                          onRemove: () =>
+                              store.setQty(widget.ticketId, item.id, qty - 1),
+                        );
+                      },
+                    )
+                  : GridView.builder(
+                      padding: const EdgeInsets.fromLTRB(12, 4, 12, 12),
+                      gridDelegate:
+                          const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 180,
+                        mainAxisExtent: 96,
+                        crossAxisSpacing: 10,
+                        mainAxisSpacing: 10,
+                      ),
+                      itemCount: items.length,
+                      itemBuilder: (context, i) => _MenuItemCard(
+                        item: items[i],
+                        qty: store.qtyOf(widget.ticketId, items[i].id),
+                        onTap: () => store.addItem(widget.ticketId, items[i]),
+                      ),
+                    ),
         ),
       ],
     );
@@ -198,33 +223,69 @@ class _OrderScreenState extends State<OrderScreen> {
     final count = lines.fold<int>(0, (s, l) => s + l.qty);
     final total = store.billFor(widget.ticketId).total;
     final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final empty = count == 0;
+    // A floating bar: brand colour once there is something to bill.
+    final bg = empty ? scheme.surfaceContainerHighest : scheme.primary;
+    final fg = empty ? scheme.onSurface : scheme.onPrimary;
 
-    return Material(
-      color: theme.colorScheme.primary,
-      child: SafeArea(
-        top: false,
-        child: InkWell(
-          onTap: () => _openCartSheet(context),
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 12, 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    count == 0
-                        ? 'Bill · add customer or items'
-                        : '$count item${count == 1 ? '' : 's'} · ${rupees(total)}',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                        color: theme.colorScheme.onPrimary,
-                        fontWeight: FontWeight.w600),
+    return SafeArea(
+      top: false,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 4, 12, 10),
+        child: Material(
+          color: bg,
+          elevation: empty ? 0 : 3,
+          shadowColor: scheme.primary.withOpacity(0.4),
+          borderRadius: BorderRadius.circular(18),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () => _openCartSheet(context),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(10, 10, 14, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      color: fg.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: empty
+                        ? Icon(Icons.receipt_long_outlined, color: fg, size: 20)
+                        : Text('$count',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                                color: fg, fontWeight: FontWeight.w800)),
                   ),
-                ),
-                Text('View bill',
-                    style: theme.textTheme.titleSmall
-                        ?.copyWith(color: theme.colorScheme.onPrimary)),
-                Icon(Icons.keyboard_arrow_up,
-                    color: theme.colorScheme.onPrimary),
-              ],
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(empty ? 'No items yet' : rupees(total),
+                            style: theme.textTheme.titleMedium?.copyWith(
+                                color: fg, fontWeight: FontWeight.w800)),
+                        Text(
+                          empty
+                              ? 'Tap items to add, or add a customer'
+                              : '$count item${count == 1 ? '' : 's'} · incl. GST',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.bodySmall
+                              ?.copyWith(color: fg.withOpacity(0.85)),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Text('View bill',
+                      style: theme.textTheme.titleSmall
+                          ?.copyWith(color: fg, fontWeight: FontWeight.w700)),
+                  Icon(Icons.chevron_right, color: fg),
+                ],
+              ),
             ),
           ),
         ),
@@ -353,6 +414,155 @@ class _SidebarTile extends StatelessWidget {
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Phone menu card: veg mark, name, price and an ADD button that turns
+/// into a − qty + stepper.
+class _PhoneMenuCard extends StatelessWidget {
+  const _PhoneMenuCard({
+    required this.item,
+    required this.qty,
+    required this.onAdd,
+    required this.onRemove,
+  });
+
+  final MenuItem item;
+  final int qty;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final selected = qty > 0;
+    final isDark = theme.brightness == Brightness.dark;
+
+    return Material(
+      color: selected
+          ? scheme.primary.withOpacity(isDark ? 0.14 : 0.06)
+          : (isDark ? scheme.surfaceContainer : Colors.white),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(
+            color: selected
+                ? scheme.primary.withOpacity(0.6)
+                : scheme.outlineVariant),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onAdd,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(12, 12, 10, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(top: 3),
+                    child: VegMark(isVeg: item.isVeg, size: 12),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(item.name,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w700, height: 1.25)),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(rupees(item.price),
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w800)),
+                  ),
+                  if (!selected)
+                    _AddButton(onTap: onAdd)
+                  else
+                    _Stepper(qty: qty, onAdd: onAdd, onRemove: onRemove),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _AddButton extends StatelessWidget {
+  const _AddButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    return Material(
+      color: Colors.transparent,
+      shape: StadiumBorder(side: BorderSide(color: scheme.primary, width: 1.4)),
+      child: InkWell(
+        customBorder: const StadiumBorder(),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          child: Text('ADD',
+              style: TextStyle(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 12,
+                  letterSpacing: 0.6)),
+        ),
+      ),
+    );
+  }
+}
+
+class _Stepper extends StatelessWidget {
+  const _Stepper(
+      {required this.qty, required this.onAdd, required this.onRemove});
+
+  final int qty;
+  final VoidCallback onAdd;
+  final VoidCallback onRemove;
+
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    Widget btn(IconData icon, VoidCallback onTap, String tip) => InkResponse(
+          onTap: onTap,
+          radius: 18,
+          child: Tooltip(
+            message: tip,
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: Icon(icon, size: 16, color: scheme.onPrimary),
+            ),
+          ),
+        );
+    return Material(
+      color: scheme.primary,
+      shape: const StadiumBorder(),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          btn(Icons.remove, onRemove, 'One less'),
+          Text('$qty',
+              style: TextStyle(
+                  color: scheme.onPrimary,
+                  fontWeight: FontWeight.w800,
+                  fontSize: 13)),
+          btn(Icons.add, onAdd, 'One more'),
+        ],
       ),
     );
   }

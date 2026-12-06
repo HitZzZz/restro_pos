@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/pos_store.dart';
 import 'customers_screen.dart';
 import 'manage_screen.dart';
+import 'more_screen.dart';
 import 'order_screen.dart';
 import 'orders_screen.dart';
 import 'reports_screen.dart';
@@ -61,9 +62,8 @@ class _HomeShellState extends State<HomeShell> {
     if (PosScope.of(context).loading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
-    final body = IndexedStack(index: _index, children: _pages);
-
     if (MediaQuery.sizeOf(context).width >= 800) {
+      final body = IndexedStack(index: _index, children: _pages);
       return Scaffold(
         body: Row(
           children: [
@@ -97,15 +97,14 @@ class _HomeShellState extends State<HomeShell> {
       );
     }
 
+    // Phones: five labelled tabs; Customers and Manage live under More.
     return Scaffold(
-      body: body,
+      body: IndexedStack(index: _phoneIndex, children: _phonePages),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        // Six tabs: only the selected one shows its label so they fit.
-        labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
-        onDestinationSelected: _select,
+        selectedIndex: _phoneIndex,
+        onDestinationSelected: (i) => setState(() => _phoneIndex = i),
         destinations: [
-          for (final d in _destinations)
+          for (final d in _phoneDestinations)
             NavigationDestination(
               icon: Icon(d.icon),
               selectedIcon: Icon(d.selected),
@@ -115,4 +114,22 @@ class _HomeShellState extends State<HomeShell> {
       ),
     );
   }
+
+  int _phoneIndex = 0;
+
+  static final _phoneDestinations = [
+    _destinations[0],
+    _destinations[1],
+    _destinations[2],
+    _destinations[4],
+    (icon: Icons.menu, selected: Icons.menu_open, label: 'More'),
+  ];
+
+  static const _phonePages = [
+    TablesScreen(),
+    OrderScreen(ticketId: takeawayTicket, title: 'Takeaway'),
+    OrdersScreen(),
+    ReportsScreen(),
+    MoreScreen(),
+  ];
 }

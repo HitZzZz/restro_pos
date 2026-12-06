@@ -462,8 +462,8 @@ class _DiscountRow extends StatelessWidget {
         ),
       );
     }
-    final style = theme.textTheme.bodySmall
-        ?.copyWith(color: scheme.error, fontSize: 13, fontWeight: FontWeight.w600);
+    final style = theme.textTheme.bodySmall?.copyWith(
+        color: scheme.error, fontSize: 13, fontWeight: FontWeight.w600);
     return InkWell(
       onTap: onTap,
       borderRadius: BorderRadius.circular(6),

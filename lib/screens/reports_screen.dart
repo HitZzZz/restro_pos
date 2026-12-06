@@ -410,10 +410,11 @@ class _AmountRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final style = (bold ? theme.textTheme.titleSmall : theme.textTheme.bodyMedium)
-        ?.copyWith(
-            fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
-            color: color);
+    final style =
+        (bold ? theme.textTheme.titleSmall : theme.textTheme.bodyMedium)
+            ?.copyWith(
+                fontWeight: bold ? FontWeight.w700 : FontWeight.w400,
+                color: color);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
@@ -441,7 +442,8 @@ class _KpiGrid extends StatelessWidget {
     final best = r.bestDay;
     int? peakHour;
     for (var h = 0; h < 24; h++) {
-      if (r.byHour[h] > 0 && (peakHour == null || r.byHour[h] > r.byHour[peakHour])) {
+      if (r.byHour[h] > 0 &&
+          (peakHour == null || r.byHour[h] > r.byHour[peakHour])) {
         peakHour = h;
       }
     }
@@ -451,7 +453,8 @@ class _KpiGrid extends StatelessWidget {
       _Kpi('Bills', '${r.bills}', Icons.receipt_long_outlined,
           note: '${r.itemsSold} items sold'),
       _Kpi('Avg bill value', rupees(r.averageBill), Icons.trending_up),
-      _Kpi('Net sales', rupees(r.netSales), Icons.account_balance_wallet_outlined,
+      _Kpi('Net sales', rupees(r.netSales),
+          Icons.account_balance_wallet_outlined,
           note: 'after discount, before GST'),
       _Kpi('Discounts', rupees(r.discounts), Icons.local_offer_outlined,
           note: '${r.discountedBills} bills'),
@@ -848,11 +851,14 @@ class _ItemsCardState extends State<_ItemsCard> {
           children: [
             Icon(Icons.sort, size: 18, color: scheme.primary),
             const SizedBox(width: 4),
-            Text(switch (_sort) {
-              _ItemSort.amount => 'Amount',
-              _ItemSort.qty => 'Quantity',
-              _ItemSort.name => 'Name',
-            }, style: theme.textTheme.labelMedium?.copyWith(color: scheme.primary)),
+            Text(
+                switch (_sort) {
+                  _ItemSort.amount => 'Amount',
+                  _ItemSort.qty => 'Quantity',
+                  _ItemSort.name => 'Name',
+                },
+                style: theme.textTheme.labelMedium
+                    ?.copyWith(color: scheme.primary)),
           ],
         ),
       ),
@@ -868,11 +874,12 @@ class _ItemsCardState extends State<_ItemsCard> {
                 Expanded(child: Text('ITEM', style: head)),
                 SizedBox(
                     width: 48,
-                    child: Text('QTY', textAlign: TextAlign.right, style: head)),
+                    child:
+                        Text('QTY', textAlign: TextAlign.right, style: head)),
                 SizedBox(
                     width: 96,
-                    child:
-                        Text('AMOUNT', textAlign: TextAlign.right, style: head)),
+                    child: Text('AMOUNT',
+                        textAlign: TextAlign.right, style: head)),
               ],
             ),
           ),
@@ -880,14 +887,16 @@ class _ItemsCardState extends State<_ItemsCard> {
             Container(
               decoration: BoxDecoration(
                 border: Border(
-                    bottom: BorderSide(color: scheme.outlineVariant, width: 0.5)),
+                    bottom:
+                        BorderSide(color: scheme.outlineVariant, width: 0.5)),
               ),
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
               child: Row(
                 children: [
                   SizedBox(
                       width: 28,
-                      child: Text('${i + 1}', style: theme.textTheme.bodySmall)),
+                      child:
+                          Text('${i + 1}', style: theme.textTheme.bodySmall)),
                   Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: VegMark(isVeg: it.isVeg, size: 11),
